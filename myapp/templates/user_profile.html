@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ member.username }} - Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="bg-white rounded shadow p-4 text-center">
+    <h2 class="fw-bold mb-3"><i class="bi bi-person-circle me-2"></i>{{ member.username }}</h2>
+    <p class="text-muted">தள உறுப்பினர்</p>
+    <p><strong>இணைந்த நாள்:</strong> {{ member.date_joined|date:"F d, Y" }}</p>
+  </div>
+
+  <hr class="my-5">
+
+  <h4 class="mb-4">✍️ {{ member.username }} எழுதிய நாவல்கள்</h4>
+  {% if novels %}
+    <div class="row g-4">
+      {% for novel in novels %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+              <h5 class="card-title mb-0">
+                <a href="{% url 'novel_detail' novel.pk %}" class="text-white text-decoration-none">
+                  {{ novel.title }}
+                </a>
+              </h5>
+            </div>
+            <div class="card-body">
+              <small class="d-block mb-2"><i class="bi bi-calendar me-1"></i>{{ novel.uploaded_at|date:"M d, Y" }}</small>
+              <p class="card-text">{{ novel.content|truncatechars:100 }}</p>
+            </div>
+            <div class="card-footer bg-transparent">
+              <a href="{% url 'novel_detail' novel.pk %}" class="btn btn-outline-primary w-100">Read More</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">இந்த உறுப்பினர் இன்னும் எந்த நாவலும் பதிவேற்றவில்லை.</p>
+  {% endif %}
+</div>
+{% endblock %}

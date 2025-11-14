@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ novel.title }} - SK Novels{% endblock %}
+
+{% block content %}
+<!-- Back Button -->
+<div class="mb-4">
+  <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-2" style="color:black"></i>Back to Home
+  </a>
+</div>
+
+<!-- Novel Content -->
+<div class="row">
+  <!-- <div class="col-lg-8 mx-auto"> -->
+    <div class="card shadow border-0">
+      <!-- Novel Header -->
+      <div class="card-header bg-gradient-primary text-white text-center py-4">
+        <h1 class="display-5 fw-bold mb-0" style="color:black;font-size: bold;">{{ novel.title }}</h1>
+      </div>
+      
+      <!-- Novel Meta Info -->
+      <div class="card-body">
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center mb-2">
+              <i class="bi bi-person-circle text-primary me-2 fs-5"></i>
+              <span><strong>எழுதியவர்:</strong> {{ novel.uploaded_by.username }}</span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="d-flex align-items-center mb-2">
+              <i class="bi bi-calendar-event text-primary me-2 fs-5"></i>
+              <span><strong>தேதி:</strong> {{ novel.uploaded_at|date:"F d, Y - H:i" }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Novel Content -->
+        <div class="bg-light rounded-3 p-4 mb-4">
+          <div class="fs-6 lh-lg" style="white-space: pre-line; text-align: justify;">
+            {{ novel.content }}
+          </div>
+        </div>
+        
+        <!-- Like Section -->
+        <div class="text-center mb-4">
+          {% csrf_token %}
+          <button id="likeBtn" class="btn {% if is_liked %}btn-danger{% else %}btn-outline-danger{% endif %} btn-lg me-3" onclick="likeNovel({{ novel.pk }})">
+            <i id="likeIcon" class="bi {% if is_liked %}bi-heart-fill{% else %}bi-heart{% endif %} me-2"></i><span id="likeText">{% if is_liked %}Liked{% else %}Like{% endif %}</span>
+          </button>
+          <span id="likeCount" class="badge bg-secondary fs-6">{{ novel.likes }} Likes</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Comments Section -->
+    <div class="card shadow border-0 mt-4">
+      <div class="card-header bg-light">
+        <h4 class="mb-0">
+          <i class="bi bi-chat-dots me-2"></i>கருத்துகள்
+        </h4>
+      </div>
+      <div class="card-body">
+        <!-- Comment Form -->
+        {% if user.is_authenticated %}
+          <form id="commentForm" method="post" action="{% url 'post_comment' novel.id %}" class="mb-4">
+            {% csrf_token %}
+            <div class="mb-3">
+              <div class="alert alert-info">
+                <i class="bi bi-person-check me-2"></i>Commenting as: <strong>{{ user.username }}</strong>
+              </div>
+              <textarea name="message" class="form-control" rows="4" 
+                        placeholder="உங்கள் கருத்தை இங்கே எழுதுங்கள்..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-send me-2"></i>அனுப்பு
+            </button>
+          </form>
+        {% else %}
+          <div class="alert alert-warning text-center">
+            <i class="bi bi-lock me-2"></i>
+            <strong>கருத்து இடுவதற்கு முதலில் உள்நுழையவும்</strong>
+            <div class="mt-2">
+              <a href="/login/?next={{ request.get_full_path }}" class="btn btn-primary me-2">Login</a>
+              <a href="/signup/" class="btn btn-outline-primary">Register</a>
+            </div>
+          </div>
+        {% endif %}
+        
+        <!-- Comments List -->
+        <div id="commentsList">
+          {% for comment in novel.comments.all %}
+            <div class="border-bottom pb-3 mb-3">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="mb-0">
+                  <i class="bi bi-person-circle text-primary me-1"></i>
+                  {{ comment.name|default:"Anonymous" }}
+                </h6>
+                <small class="text-muted">
+                  <i class="bi bi-clock me-1"></i>
+                  {{ comment.created_at|date:"d M Y, H:i" }}
+                </small>
+              </div>
+              <p class="mb-0">{{ comment.message }}</p>
+            </div>
+          {% empty %}
+            <div class="text-center text-muted py-4">
+              <i class="bi bi-chat display-4 mb-3"></i>
+              <p>இன்னும் எந்த கருத்தும் இல்லை. முதலில் நீங்கள் கருத்து இடுங்கள்!</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    
+    <!-- Next Part -->
+    {% if novel.next_part %}
+    <div class="card shadow border-0 mt-4">
+      <div class="card-body text-center bg-gradient-secondary text-white">
+        <h5 class="mb-3">
+          <i class="bi bi-book me-2"></i>தொடர்ச்சி வாசிக்க
+        </h5>
+        <a href="{% url 'novel_detail' novel.next_part.pk %}" 
+           class="btn btn-light btn-lg">
+          {{ novel.next_part.title }}
+          <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function likeNovel(novelId) {
+  fetch(`/like/${novelId}/`, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    document.getElementById('likeCount').textContent = data.likes + ' Likes';
+    
+    const likeBtn = document.getElementById('likeBtn');
+    const likeIcon = document.getElementById('likeIcon');
+    const likeText = document.getElementById('likeText');
+    
+    if (data.liked) {
+      likeBtn.className = 'btn btn-danger btn-lg me-3';
+      likeIcon.className = 'bi bi-heart-fill me-2';
+      likeText.textContent = 'Liked';
+    } else {
+      likeBtn.className = 'btn btn-outline-danger btn-lg me-3';
+      likeIcon.className = 'bi bi-heart me-2';
+      likeText.textContent = 'Like';
+    }
+  })
+  .catch(error => console.error('Error:', error));
+}
+
+{% if user.is_authenticated %}
+document.getElementById('commentForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  const formData = new FormData(this);
+  
+  fetch(this.action, {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      const commentsList = document.getElementById('commentsList');
+      
+      // Remove empty state if it exists
+      const emptyState = commentsList.querySelector('.text-center.text-muted');
+      if (emptyState) {
+        emptyState.remove();
+      }
+      
+      const newComment = `
+        <div class="border-bottom pb-3 mb-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h6 class="mb-0">
+              <i class="bi bi-person-circle text-primary me-1"></i>
+              ${data.name}
+            </h6>
+            <small class="text-muted">
+              <i class="bi bi-clock me-1"></i>
+              ${data.created_at}
+            </small>
+          </div>
+          <p class="mb-0">${data.message}</p>
+        </div>
+      `;
+      commentsList.insertAdjacentHTML('afterbegin', newComment);
+      this.reset();
+    }
+  })
+  .catch(error => console.error('Error:', error));
+});
+{% endif %}
+</script>
+{% endblock %}

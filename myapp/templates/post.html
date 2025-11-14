@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SK Novels - Home{% endblock %}
+
+{% block members_dropdown %}
+  {% if user.is_authenticated %}
+    <li><a class="dropdown-item" href="#"><i class="bi bi-person-check-fill text-success me-2"></i>{{ user.username }} (You)</a></li>
+    <li><hr class="dropdown-divider"></li>
+  {% endif %}
+  {% for member in members %}
+    {% if member != user %}
+      <li><a class="dropdown-item" href="#"  style="color: black; font-weight: bold;"><i class="bi bi-person-circle me-2"></i>{{ member.username }}</a></li>
+    {% endif %}
+  {% empty %}
+    {% if not user.is_authenticated %}
+      <li><span class="dropdown-item-text text-muted">😔 No members yet</span></li>
+    {% endif %}
+  {% endfor %}
+{% endblock %}
+
+{% block content %}
+
+
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>கதை பதிவேற்றம் - SK Novels</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <!-- <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <a class="navbar-brand d-flex align-items-center" href="#">
+            <img src="{% static 'image/kani logo.jpg' %}" alt="SK Novels Logo" height="40" class="me-2">
+            சிவ கிருஷ்டிகை நாவல்
+        </a>
+        <div class="ms-auto">
+            {% if user.is_authenticated %}
+                <span class="text-white me-3">வணக்கம், {{ user.username }}!</span>
+                <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm me-2">Log in</a>
+                <a href="{% url 'signup' %}" class="btn btn-warning btn-sm">Register</a>
+            {% endif %}
+            <a href="{% url 'post_story' %}" class="btn btn-primary btn-sm ms-2">Post</a>
+        </div>
+    </nav> -->
+
+    <div class="container my-5">
+        {% if user.is_authenticated %}
+            <h1 class="text-center mb-4">📝 உங்கள் கதையை பகிருங்கள்</h1>
+
+            <div class="alert alert-info">
+                <h5 class="mb-2">🔗 தொடர்ச்சி கதை அம்சம்</h5>
+                <p class="mb-0">
+                    உங்கள் கதையின் Part 2, Part 3 போன்ற தொடர்ச்சிகளை பதிவேற்றும்போது, 
+                    கீழே உள்ள dropdown-ல் முந்தைய பகுதியை தேர்ந்தெடுக்கவும்.
+                    இது தானாகவே முந்தைய பகுதியில் "அடுத்த பகுதி" இணைப்பை சேர்க்கும்.
+                </p>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                <div class="mb-3">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Form -->
+            <div class="card shadow">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="title" class="form-label">📚 கதையின் தலைப்பு</label>
+                            <input type="text" id="title" name="title" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="previous_part" class="form-label">🔗 இது தொடர்ச்சி கதையா? (விருப்பம்)</label>
+                            <select id="previous_part" name="previous_part" class="form-select">
+                                <option value="">-- புதிய கதை (தொடர்ச்சி இல்லை) --</option>
+                                {% for novel in user_novels %}
+                                    <option value="{{ novel.id }}">{{ novel.title }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                💡 உங்கள் முந்தைய கதையின் தொடர்ச்சியாக இருந்தால், அந்த கதையை தேர்ந்தெடுக்கவும்.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="content" class="form-label">📖 கதையின் உள்ளடக்கம்</label>
+                            <textarea id="content" name="content" rows="10" class="form-control" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">🚀 கதை பதிவேற்றம்</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <!-- Login Required -->
+            <div class="text-center my-5">
+                <h2>🔐 உள்நுழைவு தேவை</h2>
+                <p class="lead">கதை பதிவேற்ற முதலில் உள்நுழைய வேண்டும் அல்லது பதிவு செய்ய வேண்டும்.</p>
+                <a href="{% url 'login' %}" class="btn btn-primary me-2">🔑 உள்நுழைய</a>
+                <a href="{% url 'signup' %}" class="btn btn-success">📝 பதிவு செய்ய</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <!-- <footer class="text-center bg-dark text-white py-4 mt-5">
+        <h5>🌟 சிவகிருஷ்டிகை நாவல் தளம் 🌟</h5>
+        <p class="mb-0">தமிழ் இலக்கியத்தின் புதிய அத்தியாயம்</p>
+    </footer> -->
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+{% endblock %}

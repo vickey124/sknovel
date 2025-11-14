@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ story.title }} - Competition Story{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'competition_stories' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Competition Stories
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow border-0">
+            <div class="card-header bg-warning text-dark text-center py-3">
+                <h1 class="display-6 fw-bold mb-0">{{ story.title }}</h1>
+                <small class="text-muted">Competition Story</small>
+            </div>
+            
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-person-circle text-warning me-2 fs-5"></i>
+                            <span><strong>Author:</strong> {{ story.registration.name }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-calendar-event text-warning me-2 fs-5"></i>
+                            <span><strong>Submitted:</strong> {{ story.uploaded_at|date:"F d, Y - H:i" }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-trophy text-warning me-2 fs-5"></i>
+                            <span><strong>Competition:</strong> {{ story.registration.competition.title }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-3 p-3 mb-3">
+                    <div class="fs-6 lh-base" style="white-space: pre-line; text-align: justify;">
+                        {{ story.content }}
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <span class="badge bg-warning text-dark fs-6">
+                        <i class="bi bi-trophy me-1"></i>Competition Entry
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

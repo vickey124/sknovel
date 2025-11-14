@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Competition Stories - SK Novels{% endblock %}
+
+{% block content %}
+<!-- <div class="mb-4">
+  <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-2" style="color:black"></i>Back to Home
+  </a>
+</div> -->
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="mb-4">
+                <h2><i class="bi bi-trophy me-2"></i>Competition Stories</h2>
+                <p class="text-muted">Stories submitted through competitions</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for story in stories %}
+            <div class="col-lg-4 col-md-6"> 
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="card-title mb-0">
+                            <a href="{% url 'competition_story_detail' story.pk %}" class="text-dark text-decoration-none">
+                                <i class="bi bi-book-half me-2"></i>{{ story.title }}
+                            </a>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="bi bi-person me-1"></i><strong>Author:</strong> {{ story.registration.name }}
+                            </small><br>
+                            <small class="text-muted">
+                                <i class="bi bi-calendar me-1"></i><strong>Submitted:</strong> {{ story.uploaded_at|date:"M d, Y" }}
+                            </small>
+                        </div>
+                        <p class="card-text">{{ story.content|truncatechars:120 }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'competition_story_detail' story.pk %}" class="btn btn-outline-warning w-100">
+                            <i class="bi bi-arrow-right me-1"></i>Read Story
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <div class="card">
+                        <div class="card-body">
+                            <i class="bi bi-trophy display-1 text-muted mb-3"></i>
+                            <h3 class="text-muted">No Competition Stories Yet</h3>
+                            <p class="text-muted">Stories will appear here when submitted through competitions.</p>
+                            <a href="{% url 'competition' %}" class="btn btn-warning btn-lg mt-3">
+                                <i class="bi bi-trophy me-2"></i>View Competitions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

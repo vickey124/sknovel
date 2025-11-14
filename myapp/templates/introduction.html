@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SK Novels - Home{% endblock %}
+
+{% block members_dropdown %}
+  {% if user.is_authenticated %}
+    <li><a class="dropdown-item" href="#"><i class="bi bi-person-check-fill text-success me-2"></i>{{ user.username }} (You)</a></li>
+    <li><hr class="dropdown-divider"></li>
+  {% endif %}
+  {% for member in members %}
+    {% if member != user %}
+      <li><a class="dropdown-item" href="#"  style="color: black; font-weight: bold;"><i class="bi bi-person-circle me-2"></i>{{ member.username }}</a></li>
+    {% endif %}
+  {% empty %}
+    {% if not user.is_authenticated %}
+      <li><span class="dropdown-item-text text-muted">😔 No members yet</span></li>
+    {% endif %}
+  {% endfor %}
+{% endblock %}
+
+{% block content %}
+
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <title>Guidelines</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<!-- <body class="bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;"> -->
+
+  <div class="container py-5">
+    <div class="bg-light rounded-4 shadow-lg p-5 border" style="max-width: 900px; margin: auto; border: 2px solid rgba(255,255,255,0.3);">
+
+      <!-- Header -->
+      <div class="text-center mb-5">
+        <h1 class="fw-bold fs-2 text-dark">
+          🙋‍♂ அறிமுகம்
+        </h1>
+        <p class="fs-5 fw-semibold text-dark">
+          சிவகிருஷ்டிகை நாவல் தளத்தின் வழிகாட்டுதல்கள்
+        </p>
+      </div>
+
+      <!-- Introduction Section -->
+      <div class="p-4 rounded-3 mb-4 border-start border-4 border-danger" style="background: linear-gradient(45deg, #ff9a9e, #fecfef);">
+        <h2 class="fs-4 mb-3 text-dark">👋 அறிமுகம்</h2>
+        <p class="mb-0 text-dark lh-lg">
+          வணக்கம்! சிவகிருஷ்டிகை நாவல் தளத்திற்கு உங்களை அன்புடன் வரவேற்கிறோம். 
+          இது தமிழ் இலக்கிய ஆர்வலர்களுக்கான ஒரு சிறப்பு தளமாகும். 
+          இங்கு நீங்கள் உங்கள் படைப்புகளை பகிரலாம், மற்றவர்களின் நாவல்களை படிக்கலாம், 
+          மற்றும் இலக்கிய உலகில் உங்கள் பங்களிப்பை வழங்கலாம்.
+        </p>
+      </div>
+
+      <!-- Footer Navigation -->
+      <div class="text-center mt-4">
+        <a href="{% url 'home' %}" 
+           class="btn btn-lg fw-bold text-white shadow" 
+           style="background: linear-gradient(45deg, #667eea, #764ba2); border-radius: 25px;">
+          🏠 முகப்புக்கு செல்ல
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+
+
+      <!-- Footer -->
+    <!-- <footer class="bg-dark text-white text-center py-4 mt-5">
+        <h4 class="mb-1">🌟 சிவகிருஷ்டிகை நாவல் தளம் 🌟</h4>
+        <small class="d-block">தமிழ் இலக்கியத்தின் புதிய அத்தியாயம்</small>
+    </footer> -->
+
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+{% endblock %}

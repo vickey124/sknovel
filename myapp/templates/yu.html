@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>போட்டிகள் - SK Novels</title>
+    
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Optional: Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Custom Static CSS (if needed) -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="bg-light text-dark">
+
+    <!-- Top branding -->
+    <div class="bg-white py-2 px-3 border-bottom d-flex align-items-center">
+        <img src="{% static 'image/kani logo.jpg' %}" alt="SK Novels Logo" class="me-3" style="height: 40px;">
+        <h5 class="mb-0 fw-bold text-primary">சிவ கிருஷ்டிகை நாவல்</h5>
+    </div>
+
+    <!-- Main Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">🏠</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{% url 'competition' %}">போட்டிகள்</a></li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item me-2"><span class="navbar-text">வணக்கம், {{ user.username }}!</span></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'signup' %}">Register</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'post_story' %}">Post</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <h1 class="text-center text-primary fw-bold mb-4">🏆 கதை எழுதும் போட்டிகள்</h1>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Results Button -->
+        <div class="text-center mb-5">
+            <a href="{% url 'competition_results' %}" class="btn btn-warning btn-lg">
+                🏅 போட்டி முடிவுகள் பார்க்க
+            </a>
+        </div>
+
+        {% if competitions %}
+            {% for competition in competitions %}
+                <div class="card shadow-lg mb-5">
+                    <div class="card-body">
+                        <h2 class="card-title text-center text-primary">{{ competition.title }}</h2>
+                        <p class="card-text text-center">{{ competition.description }}</p>
+
+                        <div class="bg-light p-3 rounded text-center mb-4">
+                            <p class="mb-1"><strong>📅 தொடக்கம்:</strong> {{ competition.start_date|date:"F d, Y - H:i" }}</p>
+                            <p class="mb-0"><strong>📅 முடிவு:</strong> {{ competition.end_date|date:"F d, Y - H:i" }}</p>
+                        </div>
+
+                        <!-- Submission Form -->
+                        <form method="post" class="bg-body-secondary p-4 rounded">
+                            {% csrf_token %}
+                            <input type="hidden" name="competition_id" value="{{ competition.id }}">
+
+                            <h5 class="text-center mb-4">📝 இந்த போட்டியில் பங்கேற்க</h5>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">👤 உங்கள் பெயர்:</label>
+                                    <input type="text" name="name" class="form-control" placeholder="உங்கள் பெயர்..." required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">📧 மின்னஞ்சல்:</label>
+                                    <input type="email" name="email" class="form-control" placeholder="yourname@gmail.com" required 
+                                           pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                                           title="Please enter a valid email address">
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <label class="form-label">📱 தொலைபேசி:</label>
+                                <input type="tel" name="phone" class="form-control" placeholder="உங்கள் தொலைபேசி எண்..." required>
+                            </div>
+
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-success px-5 py-2">
+                                    🚀 பதிவு செய்யுங்கள்
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info text-center p-5 rounded shadow">
+                <h2>🚫 தற்போது எந்த போட்டியும் இல்லை</h2>
+                <p>புதிய போட்டிகள் விரைவில் அறிவிக்கப்படும்!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white text-center py-4 mt-5">
+        <p class="mb-1 fs-4">🌟 சிவகிருஷ்டிகை நாவல் தளம் 🌟</p>
+        <p class="mb-0 small">தமிழ் இலக்கியத்தின் புதிய அத்தியாயம்</p>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
